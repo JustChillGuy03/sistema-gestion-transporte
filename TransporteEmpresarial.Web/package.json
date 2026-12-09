@@ -1,0 +1,15 @@
+{
+  "name": "transporte-empresarial-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cliente web en TypeScript del Sistema de Gestión de Transporte Empresarial",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "start": "tsc && node servidor.mjs"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}

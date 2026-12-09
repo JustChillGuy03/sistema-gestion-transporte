@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sistema de Gestión de Transporte Empresarial: rutas, vehículos, empleados y viajes." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <title>Transporte Empresarial</title>
+  </head>
+  <body>
+    <aside class="lateral">
+      <div class="marca">
+        <img src="/favicon.svg" alt="" width="32" height="32" />
+        <div>
+          <strong>Transporte</strong>
+          <span>Empresarial</span>
+        </div>
+      </div>
+
+      <nav class="menu" aria-label="Menú principal">
+        <a href="#/inicio" data-seccion="inicio">Inicio</a>
+        <a href="#/viajes" data-seccion="viajes">Viajes</a>
+        <a href="#/rutas" data-seccion="rutas">Rutas</a>
+        <a href="#/vehiculos" data-seccion="vehiculos">Vehículos</a>
+        <a href="#/empleados" data-seccion="empleados">Empleados</a>
+      </nav>
+
+      <div id="estado-api" class="estado-api">
+        <span class="punto"></span>
+        <span>Conectando con la API...</span>
+      </div>
+    </aside>
+
+    <div class="principal">
+      <header class="barra-superior">
+        <button id="boton-menu" type="button" class="boton-menu" aria-label="Abrir menú">☰</button>
+        <span>Sistema de Gestión de Transporte Empresarial</span>
+      </header>
+      <main id="contenido"></main>
+    </div>
+
+    <div id="notificaciones" class="notificaciones" aria-live="polite"></div>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
