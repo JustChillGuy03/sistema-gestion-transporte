@@ -1,12 +1,13 @@
 # Sistema de Gestión de Transporte Empresarial
 
-API REST en ASP.NET Core para administrar el transporte del personal de una empresa: rutas, empleados (pasajeros y conductores), vehículos y viajes. Controla el cupo de cada vehículo, evita que un vehículo o un conductor queden asignados a dos viajes al mismo tiempo y guarda el historial de traslados de cada empleado.
+API REST en ASP.NET Core para administrar el transporte del personal de una empresa: rutas, empleados (pasajeros y conductores), vehículos y viajes. Controla el cupo de cada vehículo, evita que un vehículo o un conductor queden asignados a dos viajes al mismo tiempo y guarda el historial de traslados de cada empleado. Incluye un cliente web en TypeScript que consume la API, desde el cual se realizan todas las operaciones del sistema.
 
 ## Tecnologías
 
 - .NET 10 / ASP.NET Core Web API (controladores)
 - Entity Framework Core 10 con SQL Server (LocalDB)
 - OpenAPI + Swagger UI
+- Cliente web: TypeScript 5.9 (sin frameworks), servido con Node.js
 
 ## Estructura de la solución
 
@@ -32,12 +33,61 @@ TransporteEmpresarial.slnx
 │   ├── Dtos            DtoBase y, por entidad (Ruta, Empleado, Vehiculo, Viaje): DtoBase, DtoAdd y DtoUpdate
 │   ├── Exceptions      ServiceException (hereda de Exception) y una por servicio
 │   └── Service         RutaService, EmpleadoService, VehiculoService, ViajeService
-└── TransporteEmpresarial.API               Web API que consume la capa de servicios
-    ├── Controllers     Rutas, Empleados, Vehiculos, Viajes
-    └── Handlers        TransporteExceptionHandler (respaldo: excepciones de negocio -> 400/404/409)
+├── TransporteEmpresarial.API               Web API que consume la capa de servicios
+│   ├── Controllers     Rutas, Empleados, Vehiculos, Viajes
+│   └── Handlers        TransporteExceptionHandler (respaldo: excepciones de negocio -> 400/404/409)
+└── TransporteEmpresarial.Web               Cliente web en TypeScript (consume la API por HTTP)
+    ├── public          index.html, estilos (css) y el JavaScript compilado (js)
+    ├── src/core        ApiClient, ApiError, BasePage, CrudPage, Formulario, Modal, Notificador, Router, Tabla
+    ├── src/models      Interfaces de los modelos y DTOs de la API, y enumeraciones
+    ├── src/services    BaseService y RutaService, VehiculoService, EmpleadoService, ViajeService
+    ├── src/pages       Inicio, Viajes, detalle del viaje, Rutas, Vehículos, Empleados e historial
+    └── servidor.mjs    Servidor web del cliente (Node.js, sin dependencias)
 ```
 
 Referencias: `API -> Application -> Infrastructure -> Domain`. La API registra la infraestructura con `AddInfrastructure(...)` y los servicios en `Program.cs`.
+
+## Ejecución
+
+Requisitos: .NET SDK 10, SQL Server LocalDB y Node.js 20 o superior.
+
+1. **API** (puerto 5180). Desde Visual Studio con el perfil `http`, o en una terminal:
+
+   ```bash
+   dotnet run --project TransporteEmpresarial.API --launch-profile http
+   ```
+
+   Al iniciar en desarrollo aplica las migraciones y crea la base de datos `TransporteEmpresarialDB` con datos de ejemplo.
+
+2. **Cliente web** (puerto 5173), en otra terminal:
+
+   ```bash
+   cd TransporteEmpresarial.Web
+   npm install
+   npm start
+   ```
+
+   `npm start` compila el TypeScript (`public/js`) e inicia el servidor. Abrir http://localhost:5173.
+
+La dirección de la API se cambia en `TransporteEmpresarial.Web/src/configuracion.ts`; los orígenes permitidos por CORS, en `ClienteWeb:Origenes` de `appsettings.json`.
+
+## Cliente web
+
+Aplicación de una sola página escrita en TypeScript que se comunica con la API mediante `fetch`. Cada parte tiene una responsabilidad:
+
+- **ApiClient**: única clase que conoce la URL de la API; envía las solicitudes y convierte las respuestas fallidas (ProblemDetails) en `ApiError`.
+- **Servicios** (`BaseService<TModel, TDtoAdd, TDtoUpdate>` abstracta y uno por entidad): las mismas operaciones que expone la API.
+- **Páginas**: `BasePage` (abstracta) y `CrudPage` (abstracta, define el flujo listar/registrar/editar/eliminar una sola vez); cada página concreta indica sus columnas, sus campos y cómo arma los DTOs.
+- **Formulario**: muestra debajo de cada campo los errores de validación que devuelve la API (400) y arriba las reglas de negocio no cumplidas (409).
+
+| Pantalla | Qué permite |
+|---|---|
+| Inicio | Resumen de rutas, vehículos, empleados y próximos viajes |
+| Viajes | Programar, reprogramar, eliminar y filtrar por fecha o estado |
+| Detalle del viaje | Inscribir y quitar pasajeros con control de cupo, iniciar, completar o cancelar el viaje |
+| Rutas | CRUD y viajes de cada ruta (vehículo y conductor asignados) |
+| Vehículos | CRUD, cambio de estado y vehículos disponibles en un horario |
+| Empleados | CRUD de pasajeros y conductores, filtro por tipo e historial de traslados |
 
 ## Capa de servicios
 
