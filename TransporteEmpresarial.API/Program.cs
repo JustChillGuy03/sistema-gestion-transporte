@@ -34,6 +34,17 @@ builder.Services.AddScoped<IEmpleadoService, EmpleadoService>();
 builder.Services.AddScoped<IVehiculoService, VehiculoService>();
 builder.Services.AddScoped<IViajeService, ViajeService>();
 
+// CORS: el cliente web (TransporteEmpresarial.Web) se ejecuta en otro origen y consume la API por HTTP
+var origenesCliente = builder.Configuration.GetSection("ClienteWeb:Origenes").Get<string[]>()
+    ?? ["http://localhost:5173"];
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ClienteWeb", policy =>
+        policy.WithOrigins(origenesCliente)
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -55,6 +66,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("ClienteWeb");
 
 app.MapControllers();
 
