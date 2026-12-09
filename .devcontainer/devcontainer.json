@@ -6,7 +6,6 @@
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "22" }
   },
-  "forwardPorts": [5173],
   "portsAttributes": {
     "5173": { "label": "Cliente web", "onAutoForward": "openBrowser" },
     "5180": { "label": "API", "onAutoForward": "silent" }
