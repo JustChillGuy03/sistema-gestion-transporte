@@ -42,7 +42,7 @@ TransporteEmpresarial.slnx
     ├── src/models      Interfaces de los modelos y DTOs de la API, y enumeraciones
     ├── src/services    BaseService y RutaService, VehiculoService, EmpleadoService, ViajeService
     ├── src/pages       Inicio, Viajes, detalle del viaje, Rutas, Vehículos, Empleados e historial
-    └── servidor.mjs    Servidor web del cliente (Node.js, sin dependencias)
+    └── servidor.mjs    Servidor web del cliente y reenvío de /api a la API (Node.js, sin dependencias)
 ```
 
 Referencias: `API -> Application -> Infrastructure -> Domain`. La API registra la infraestructura con `AddInfrastructure(...)` y los servicios en `Program.cs`.
@@ -69,7 +69,21 @@ Requisitos: .NET SDK 10, SQL Server LocalDB y Node.js 20 o superior.
 
    `npm start` compila el TypeScript (`public/js`) e inicia el servidor. Abrir http://localhost:5173.
 
-La dirección de la API se cambia en `TransporteEmpresarial.Web/src/configuracion.ts`; los orígenes permitidos por CORS, en `ClienteWeb:Origenes` de `appsettings.json`.
+El servidor del cliente web reenvía a la API todo lo que empieza con `/api` (variable `API_URL`, por defecto http://localhost:5180), así el navegador usa una sola dirección. Para que el cliente llame a la API directamente, se escribe su dirección en `TransporteEmpresarial.Web/src/configuracion.ts`; los orígenes permitidos por CORS están en `ClienteWeb:Origenes` de `appsettings.json`.
+
+### En GitHub Codespaces
+
+El repositorio incluye un contenedor de desarrollo (`.devcontainer`) con .NET 10, Node.js y SQL Server, para ejecutar el sistema sin instalar nada en el equipo:
+
+1. En GitHub: **Code → Codespaces → Create codespace** sobre la rama del proyecto.
+2. Cuando termine de prepararse, en la terminal:
+
+   ```bash
+   bash .devcontainer/iniciar.sh
+   ```
+
+   Espera a SQL Server, inicia la API (crea la base de datos con datos de ejemplo) y luego el cliente web.
+3. Abrir el puerto **5173 (Cliente web)** desde la pestaña *Ports*.
 
 ## Cliente web
 

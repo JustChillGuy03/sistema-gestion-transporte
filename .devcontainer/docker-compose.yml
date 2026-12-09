@@ -1,0 +1,20 @@
+# Entorno de GitHub Codespaces: la API y el cliente web corren en "app"
+# y la base de datos en un SQL Server aparte ("db").
+# La contraseña es solo para este contenedor de desarrollo.
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/dotnet:10.0
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=TransporteEmpresarialDB;User Id=sa;Password=Transporte#Dev2026;TrustServerCertificate=True"
+    depends_on:
+      - db
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Transporte#Dev2026"

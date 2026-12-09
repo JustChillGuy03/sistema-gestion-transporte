@@ -1,0 +1,20 @@
+{
+  "name": "Sistema de Gestión de Transporte Empresarial",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "Cliente web", "onAutoForward": "openBrowser" },
+    "5180": { "label": "API", "onAutoForward": "silent" }
+  },
+  "postCreateCommand": "dotnet restore TransporteEmpresarial.slnx && cd TransporteEmpresarial.Web && npm install",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-dotnettools.csdevkit"]
+    }
+  }
+}
