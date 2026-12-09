@@ -10,8 +10,9 @@ export class ApiClient {
   private readonly urlBase: string;
 
   constructor(urlBase: string) {
+    // Sin dirección se usa la de la página (el servidor web reenvía /api a la API).
     // Se quitan las barras finales: "http://localhost:5180/" -> "http://localhost:5180"
-    this.urlBase = urlBase.replace(/\/+$/, '');
+    this.urlBase = (urlBase || window.location.origin).replace(/\/+$/, '');
   }
 
   get url(): string {

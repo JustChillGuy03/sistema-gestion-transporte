@@ -1,12 +1,15 @@
 // Servidor del cliente web: entrega los archivos de la carpeta "public"
-// (index.html, estilos y el JavaScript que genera TypeScript en public/js).
+// (index.html, estilos y el JavaScript que genera TypeScript en public/js)
+// y reenvía a la API las solicitudes que empiezan con /api (puerta de enlace).
+// Así el navegador habla con una sola dirección, también en GitHub Codespaces.
 // Solo usa módulos de Node.js, sin dependencias externas.
-import { createServer } from 'node:http';
+import { createServer, request } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const puerto = Number(process.env.PORT ?? 5173);
+const urlApi = new URL(process.env.API_URL ?? 'http://localhost:5180');
 const raiz = resolve(fileURLToPath(new URL('./public', import.meta.url)));
 
 const tiposMime = {
@@ -20,6 +23,37 @@ const tiposMime = {
   '.ico': 'image/x-icon'
 };
 
+/** Reenvía la solicitud a la API y devuelve su respuesta tal cual (estado, encabezados y cuerpo). */
+function reenviarALaApi(solicitud, respuesta) {
+  const encabezados = { ...solicitud.headers, host: urlApi.host };
+  delete encabezados.origin;
+  delete encabezados.referer;
+
+  const haciaApi = request({
+    protocol: urlApi.protocol,
+    hostname: urlApi.hostname,
+    port: urlApi.port,
+    method: solicitud.method,
+    path: solicitud.url,
+    headers: encabezados
+  }, respuestaApi => {
+    respuesta.writeHead(respuestaApi.statusCode ?? 502, respuestaApi.headers);
+    respuestaApi.pipe(respuesta);
+  });
+
+  // La API no está en ejecución: se responde con el mismo formato de error que usa la API
+  haciaApi.on('error', () => {
+    if (respuesta.headersSent) return respuesta.destroy();
+    respuesta.writeHead(502, { 'Content-Type': 'application/problem+json; charset=utf-8' }).end(JSON.stringify({
+      status: 502,
+      title: 'API no disponible',
+      detail: `No se pudo conectar con la API (${urlApi.origin}). Verifique que esté en ejecución.`
+    }));
+  });
+
+  solicitud.pipe(haciaApi);
+}
+
 async function existeArchivo(ruta) {
   try {
     return (await stat(ruta)).isFile();
@@ -31,6 +65,11 @@ async function existeArchivo(ruta) {
 const servidor = createServer(async (solicitud, respuesta) => {
   try {
     const { pathname } = new URL(solicitud.url ?? '/', `http://${solicitud.headers.host ?? 'localhost'}`);
+
+    if (pathname === '/api' || pathname.startsWith('/api/')) {
+      reenviarALaApi(solicitud, respuesta);
+      return;
+    }
 
     // Se resuelve la ruta dentro de "public" (no se permite salir de la carpeta con "..")
     let archivo = normalize(join(raiz, decodeURIComponent(pathname)));
@@ -65,5 +104,5 @@ servidor.on('error', error => {
 
 servidor.listen(puerto, () => {
   console.log(`Cliente web de Transporte Empresarial en http://localhost:${puerto}`);
-  console.log('Asegúrese de que la API esté ejecutándose (perfil http, puerto 5180).');
+  console.log(`Las solicitudes /api se reenvían a ${urlApi.origin}: la API debe estar en ejecución.`);
 });

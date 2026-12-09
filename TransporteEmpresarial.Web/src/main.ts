@@ -15,11 +15,9 @@ import { RutaService } from './services/RutaService.js';
 import { VehiculoService } from './services/VehiculoService.js';
 import { ViajeService } from './services/ViajeService.js';
 
-// Dirección de la API (se cambia en configuracion.ts)
-const urlApi = configuracion.urlApi;
-
 // Composición de dependencias: un solo cliente HTTP y una instancia de cada servicio
-const api = new ApiClient(urlApi);
+// (la dirección de la API se cambia en configuracion.ts)
+const api = new ApiClient(configuracion.urlApi);
 const contexto: ContextoApp = {
   servicios: {
     rutas: new RutaService(api),
@@ -57,7 +55,7 @@ document.getElementById('boton-menu')!.addEventListener('click', () => document.
 
 // Indicador de conexión con la API en el pie del menú
 const estadoApi = document.getElementById('estado-api')!;
-estadoApi.title = urlApi;
+estadoApi.title = api.url;
 contexto.servicios.rutas.obtenerTodos()
   .then(() => {
     estadoApi.classList.add('conectada');
