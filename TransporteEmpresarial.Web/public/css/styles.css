@@ -38,7 +38,8 @@ a:hover { text-decoration: underline; }
   display: flex; flex-direction: column; padding: 20px 14px; z-index: 20;
 }
 .marca { display: flex; align-items: center; gap: 10px; padding: 0 8px 22px; }
-.marca strong { display: block; color: #fff; font-size: 1.05rem; }
+.marca strong { display: block; color: #fff; font-size: 1.15rem; }
+.marca strong em { font-style: normal; color: #f5a623; }
 .marca span { font-size: 0.82rem; }
 
 .menu { display: flex; flex-direction: column; gap: 2px; }

@@ -31,7 +31,7 @@ const contexto: ContextoApp = {
 const contenido = document.getElementById('contenido')!;
 
 const router = new Router(contenido, '/inicio', pagina => {
-  document.title = `${pagina.titulo} · Transporte Empresarial`;
+  document.title = `${pagina.titulo} · TransRuta`;
 
   // Marca en el menú la sección de la página actual
   document.querySelectorAll<HTMLAnchorElement>('.menu a').forEach(enlace =>
